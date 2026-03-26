@@ -1,0 +1,64 @@
+<div class="predictions-container">
+  <mat-toolbar color="primary">
+    <button mat-icon-button routerLink="/farmer">
+      <mat-icon>arrow_back</mat-icon>
+    </button>
+    <span>Prediction History</span>
+  </mat-toolbar>
+
+  <mat-progress-bar *ngIf="loading" mode="indeterminate"></mat-progress-bar>
+
+  <div class="content" *ngIf="!loading">
+    <mat-table [dataSource]="predictions" class="full-width">
+      <ng-container matColumnDef="createdAt">
+        <mat-header-cell *matHeaderCellDef>Date</mat-header-cell>
+        <mat-cell *matCellDef="let element">{{ element.createdAt | date }}</mat-cell>
+      </ng-container>
+
+      <ng-container matColumnDef="quality_grade">
+        <mat-header-cell *matHeaderCellDef>Grade</mat-header-cell>
+        <mat-cell *matCellDef="let element">
+          <mat-chip [style.background]="getQualityColor(element.quality_grade)">
+            {{ element.quality_grade }}
+          </mat-chip>
+        </mat-cell>
+      </ng-container>
+
+      <ng-container matColumnDef="maturity_index">
+        <mat-header-cell *matHeaderCellDef>Maturity</mat-header-cell>
+        <mat-cell *matCellDef="let element">
+          {{ (element.maturity_index * 100).toFixed(1) }}%
+        </mat-cell>
+      </ng-container>
+
+      <ng-container matColumnDef="quality_score">
+        <mat-header-cell *matHeaderCellDef>Score</mat-header-cell>
+        <mat-cell *matCellDef="let element">
+          {{ element.quality_score }}/10
+        </mat-cell>
+      </ng-container>
+
+      <ng-container matColumnDef="total_oil_liters">
+        <mat-header-cell *matHeaderCellDef>Oil (L)</mat-header-cell>
+        <mat-cell *matCellDef="let element">
+          {{ element.total_oil_liters }}
+        </mat-cell>
+      </ng-container>
+
+      <ng-container matColumnDef="optimal_harvest_date">
+        <mat-header-cell *matHeaderCellDef>Harvest Date</mat-header-cell>
+        <mat-cell *matCellDef="let element">
+          {{ element.optimal_harvest_date | date }}
+        </mat-cell>
+      </ng-container>
+
+      <mat-header-row *matHeaderRowDef="displayedColumns"></mat-header-row>
+      <mat-row *matRowDef="let row; columns: displayedColumns;"></mat-row>
+    </mat-table>
+
+    <mat-paginator [pageSizeOptions]="[5, 10, 20]" 
+                  showFirstLastButtons 
+                  (page)="onPageChange($event)">
+    </mat-paginator>
+  </div>
+</div>

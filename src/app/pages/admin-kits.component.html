@@ -1,0 +1,85 @@
+<div class="admin-page">
+  <mat-progress-bar *ngIf="loading" mode="indeterminate"></mat-progress-bar>
+
+  <div class="page-header">
+    <div class="header-left">
+      <mat-icon class="header-icon">router</mat-icon>
+      <div>
+        <h1>Gestion des Kits IoT</h1>
+        <p class="subtitle">{{ kits.length }} kit(s) enregistré(s)</p>
+      </div>
+    </div>
+    <button mat-raised-button color="primary" (click)="openCreateDialog()">
+      <mat-icon>add_circle</mat-icon>
+      Nouveau Kit
+    </button>
+  </div>
+
+  <mat-card class="table-card">
+    <mat-card-content>
+      <mat-table [dataSource]="kits" class="admin-table">
+
+        <!-- Kit ID -->
+        <ng-container matColumnDef="kitId">
+          <mat-header-cell *matHeaderCellDef>Kit ID</mat-header-cell>
+          <mat-cell *matCellDef="let k">
+            <div class="kit-cell">
+              <mat-icon class="kit-icon">sensors</mat-icon>
+              <strong>{{ k.kitId }}</strong>
+            </div>
+          </mat-cell>
+        </ng-container>
+
+        <!-- Modèle -->
+        <ng-container matColumnDef="model">
+          <mat-header-cell *matHeaderCellDef>Modèle</mat-header-cell>
+          <mat-cell *matCellDef="let k">{{ k.model || '—' }}</mat-cell>
+        </ng-container>
+
+        <!-- Statut -->
+        <ng-container matColumnDef="status">
+          <mat-header-cell *matHeaderCellDef>Statut</mat-header-cell>
+          <mat-cell *matCellDef="let k">
+            <mat-chip [color]="getStatusColor(k.status)" selected>
+              <mat-icon>{{ getStatusIcon(k.status) }}</mat-icon>
+              {{ k.status | titlecase }}
+            </mat-chip>
+          </mat-cell>
+        </ng-container>
+
+        <!-- Assigné à -->
+        <ng-container matColumnDef="assignedTo">
+          <mat-header-cell *matHeaderCellDef>Assigné à</mat-header-cell>
+          <mat-cell *matCellDef="let k">
+            <span *ngIf="k.assignedTo">
+              <mat-icon style="font-size:16px;vertical-align:middle;color:#666">agriculture</mat-icon>
+              {{ k.assignedTo.firstName }} {{ k.assignedTo.lastName }}
+            </span>
+            <span *ngIf="!k.assignedTo" class="unassigned">Non assigné</span>
+          </mat-cell>
+        </ng-container>
+
+        <!-- Actions -->
+        <ng-container matColumnDef="actions">
+          <mat-header-cell *matHeaderCellDef>Actions</mat-header-cell>
+          <mat-cell *matCellDef="let k">
+            <button mat-icon-button color="primary" (click)="openEditDialog(k)" matTooltip="Modifier">
+              <mat-icon>edit</mat-icon>
+            </button>
+            <button mat-icon-button color="warn" (click)="deleteKit(k)" matTooltip="Supprimer">
+              <mat-icon>delete</mat-icon>
+            </button>
+          </mat-cell>
+        </ng-container>
+
+        <mat-header-row *matHeaderRowDef="displayedColumns"></mat-header-row>
+        <mat-row *matRowDef="let row; columns: displayedColumns;" class="table-row"></mat-row>
+      </mat-table>
+
+      <div *ngIf="!loading && kits.length === 0" class="empty-state">
+        <mat-icon>router</mat-icon>
+        <p>Aucun kit enregistré. Ajoutez le premier avec le bouton ci-dessus.</p>
+      </div>
+    </mat-card-content>
+  </mat-card>
+</div>

@@ -1,0 +1,213 @@
+<div class="farmer-dashboard">
+  <mat-progress-bar *ngIf="loading" mode="indeterminate"></mat-progress-bar>
+
+  <!-- Page Header -->
+  <div class="page-header">
+    <div class="header-content">
+      <h1>Welcome, {{ currentUser?.firstName }}!</h1>
+      <p class="subtitle">Manage your olive orchards and monitor sensor data</p>
+    </div>
+  </div>
+
+  <!-- Quick Stats -->
+  <div class="quick-stats">
+    <mat-card class="stat-card">
+      <mat-card-content>
+        <div class="stat-icon">
+          <mat-icon>landscape</mat-icon>
+        </div>
+        <div class="stat-info">
+          <p class="stat-label">Active Terrains</p>
+          <h3 class="stat-value">{{ terrains.length }}</h3>
+        </div>
+      </mat-card-content>
+    </mat-card>
+
+    <mat-card class="stat-card">
+      <mat-card-content>
+        <div class="stat-icon">
+          <mat-icon>router</mat-icon>
+        </div>
+        <div class="stat-info">
+          <p class="stat-label">IoT Kits</p>
+          <h3 class="stat-value">{{ kits.length }}</h3>
+        </div>
+      </mat-card-content>
+    </mat-card>
+
+    <mat-card class="stat-card notification" *ngIf="unreadAlertCount > 0">
+      <mat-card-content>
+        <div class="stat-icon warning">
+          <mat-icon>notifications_active</mat-icon>
+        </div>
+        <div class="stat-info">
+          <p class="stat-label">Unread Alerts</p>
+          <h3 class="stat-value">{{ unreadAlertCount }}</h3>
+        </div>
+      </mat-card-content>
+    </mat-card>
+  </div>
+
+  <!-- Error Message -->
+  <mat-card *ngIf="error" class="error-card">
+    <mat-card-content>
+      <mat-icon>error</mat-icon>
+      {{ error }}
+    </mat-card-content>
+  </mat-card>
+
+  <!-- Terrains Section -->
+  <mat-card class="section-card">
+    <mat-card-header>
+      <mat-card-title>
+        <mat-icon>landscape</mat-icon>
+        My Terrains
+      </mat-card-title>
+      <div class="header-actions">
+        <button mat-raised-button color="primary" (click)="openCreateTerrainDialog()">
+          <mat-icon>add</mat-icon>
+          New Terrain
+        </button>
+      </div>
+    </mat-card-header>
+    <mat-card-content class="terrains-content">
+      <div *ngIf="terrains.length === 0" class="no-data">
+        <mat-icon>landscape</mat-icon>
+        <p>No terrains yet. Create your first terrain to get started!</p>
+      </div>
+
+      <div class="terrains-grid" *ngIf="terrains.length > 0">
+        <mat-card class="terrain-card" *ngFor="let terrain of terrains">
+          <mat-card-header>
+            <mat-card-title>{{ terrain.name }}</mat-card-title>
+            <mat-card-subtitle>{{ terrain.variety }}</mat-card-subtitle>
+          </mat-card-header>
+          <mat-card-content>
+            <div class="terrain-info">
+              <div class="info-item">
+                <mat-icon>landscape</mat-icon>
+                <span>{{ terrain.area || 'N/A' }} hectares</span>
+              </div>
+              <div class="info-item">
+                <mat-icon>location_on</mat-icon>
+                <span *ngIf="terrain.coordinates">
+                  {{ terrain.coordinates.latitude }}, {{ terrain.coordinates.longitude }}
+                </span>
+                <span *ngIf="!terrain.coordinates">Location not set</span>
+              </div>
+              <div class="info-item" *ngIf="terrain.soilType">
+                <mat-icon>soil_moisture</mat-icon>
+                <span>{{ terrain.soilType | titlecase }}</span>
+              </div>
+            </div>
+          </mat-card-content>
+          <mat-card-actions>
+            <button mat-button color="primary" (click)="viewTerrain(terrain)">
+              <mat-icon>visibility</mat-icon>
+              View Details
+            </button>
+            <button mat-icon-button (click)="openEditTerrainDialog(terrain)" [matTooltip]="'Edit'" color="accent">
+              <mat-icon>edit</mat-icon>
+            </button>
+            <button mat-icon-button (click)="deleteTerrain(terrain)" [matTooltip]="'Delete'" color="warn">
+              <mat-icon>delete</mat-icon>
+            </button>
+          </mat-card-actions>
+        </mat-card>
+      </div>
+    </mat-card-content>
+  </mat-card>
+
+  <!-- Kits Section -->
+  <mat-card class="section-card">
+    <mat-card-header>
+      <mat-card-title>
+        <mat-icon>router</mat-icon>
+        My IoT Kits
+      </mat-card-title>
+    </mat-card-header>
+    <mat-card-content>
+      <div *ngIf="kits.length === 0" class="no-data">
+        <mat-icon>router</mat-icon>
+        <p>No IoT kits assigned yet</p>
+      </div>
+
+      <mat-list *ngIf="kits.length > 0">
+        <mat-list-item *ngFor="let kit of kits">
+          <mat-icon matListItemIcon>router</mat-icon>
+          <div matListItemTitle>
+            <strong>{{ kit.kitId }}</strong>
+          </div>
+          <div matListItemLine>Model: {{ kit.model || 'N/A' }}</div>
+          <div matListItemLine>Last Update: {{ kit.lastUpdate | date:'short' }}</div>
+          <mat-chip-set matListItemMeta>
+            <mat-chip [color]="getKitStatusColor(kit.status)" selected>
+              {{ kit.status | titlecase }}
+            </mat-chip>
+            <mat-chip *ngIf="kit.batteryPercent" [color]="kit.batteryPercent > 20 ? 'accent' : 'warn'" selected>
+              Battery: {{ kit.batteryPercent }}%
+            </mat-chip>
+          </mat-chip-set>
+        </mat-list-item>
+      </mat-list>
+    </mat-card-content>
+  </mat-card>
+
+  <!-- Recent Alerts Section -->
+  <mat-card class="section-card">
+    <mat-card-header>
+      <mat-card-title>
+        <mat-icon>notifications_active</mat-icon>
+        Recent Alerts
+        <mat-chip *ngIf="unreadAlertCount > 0" class="unread-badge">
+          {{ unreadAlertCount }} unread
+        </mat-chip>
+      </mat-card-title>
+      <div class="header-actions">
+        <button mat-button (click)="markAllAlertsAsRead()" *ngIf="unreadAlertCount > 0">
+          Mark All as Read
+        </button>
+        <button mat-button color="primary" (click)="navigateToAlerts()">
+          View All
+        </button>
+      </div>
+    </mat-card-header>
+    <mat-card-content>
+      <div *ngIf="recentAlerts.length === 0" class="no-data">
+        <mat-icon>notifications_none</mat-icon>
+        <p>No alerts yet</p>
+      </div>
+
+      <mat-list *ngIf="recentAlerts.length > 0" class="alerts-list">
+        <mat-list-item *ngFor="let alert of recentAlerts" [class.unread]="!alert.read" (click)="markAlertAsRead(alert)">
+          <mat-icon matListItemIcon [class.warn]="alert.type === 'alert'">
+            {{ getAlertTypeIcon(alert.type) }}
+          </mat-icon>
+          <div matListItemTitle>
+            <strong>{{ alert.title || alert.type | titlecase }}</strong>
+          </div>
+          <div matListItemLine>{{ alert.message }}</div>
+          <div matListItemLine class="alert-time">
+            {{ alert.createdAt | date:'medium' }}
+          </div>
+          <mat-icon matListItemMeta *ngIf="!alert.read" class="unread-indicator">
+            fiber_new
+          </mat-icon>
+        </mat-list-item>
+      </mat-list>
+    </mat-card-content>
+  </mat-card>
+
+  <!-- Quick Actions -->
+  <div class="quick-actions">
+    <button mat-raised-button color="accent" (click)="navigateToPredictions()" class="action-btn">
+      <mat-icon>trending_up</mat-icon>
+      View Predictions
+    </button>
+    <button mat-raised-button color="primary" (click)="loadData()" class="action-btn">
+      <mat-icon>refresh</mat-icon>
+      Refresh Data
+    </button>
+  </div>
+</div>
+
